@@ -46,6 +46,22 @@ const textObserver = new IntersectionObserver((entries) => {
 
 const textBlocks = document.querySelectorAll(
   ".profile p, .section h2, .project-details h3, .project-details p:not(.label), " +
-  ".skill-list > div, .education, address"
+  ".skill-list, .education, address"
 );
 textBlocks.forEach((block) => textObserver.observe(block));
+
+for (const skill of document.querySelectorAll(".skill")) {
+  let previewing = false;
+
+  skill.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse" || skill.open) return;
+    previewing = true;
+    skill.open = true;
+  });
+
+  skill.addEventListener("pointerleave", () => {
+    if (!previewing) return;
+    previewing = false;
+    skill.open = false;
+  });
+}

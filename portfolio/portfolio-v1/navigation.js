@@ -1,0 +1,51 @@
+const header = document.querySelector(".site-header");
+const navigation = Array.from(header.querySelectorAll('nav a[href^="#"]'), (link) => ({
+  link,
+  section: document.getElementById(link.hash.slice(1)),
+}));
+const contact = navigation.at(-1);
+let activeItem;
+let framePending = false;
+
+function updateNavigation() {
+  framePending = false;
+  const viewportHeight = document.documentElement.clientHeight;
+  const headerBottom = header.getBoundingClientRect().bottom;
+  const readingPosition = headerBottom + (viewportHeight - headerBottom) * 0.3;
+  const pageHeight = document.scrollingElement.scrollHeight;
+  const atPageEnd = pageHeight > viewportHeight &&
+    pageHeight - window.scrollY - viewportHeight <= 1;
+  const nextItem = atPageEnd ? contact : navigation.findLast(({ section }) =>
+    section.getBoundingClientRect().top <= readingPosition
+  );
+
+  if (nextItem === activeItem) return;
+  activeItem?.link.removeAttribute("aria-current");
+  nextItem?.link.setAttribute("aria-current", "location");
+  activeItem = nextItem;
+}
+
+function scheduleUpdate() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(updateNavigation);
+}
+
+window.addEventListener("scroll", scheduleUpdate, { passive: true });
+window.addEventListener("resize", scheduleUpdate);
+window.addEventListener("pageshow", scheduleUpdate);
+updateNavigation();
+
+const textObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add("text-reveal");
+    textObserver.unobserve(entry.target);
+  }
+}, { rootMargin: "0px 0px -24px 0px" });
+
+const textBlocks = document.querySelectorAll(
+  ".profile p, .section h2, .project-details h3, .project-details p:not(.label), " +
+  ".skill-list > div, .education, address"
+);
+textBlocks.forEach((block) => textObserver.observe(block));

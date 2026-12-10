@@ -6,6 +6,7 @@
   <meta name="description" content="Portfolio and CV of Nguyễn Đình Tú, aspiring business analyst in Hanoi, Vietnam.">
   <title>Nguyễn Đình Tú · Business Analyst Portfolio</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="navigation.js" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -13,9 +14,9 @@
     <div class="header-content shell">
       <a class="monogram" href="#top" aria-label="Nguyễn Đình Tú, back to top">NĐT<span>.</span></a>
       <nav aria-label="Main navigation">
-        <a href="#work">Projects</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
+        <a href="#work"><span>Projects</span></a>
+        <a href="#skills"><span>Skills</span></a>
+        <a href="#contact"><span>Contact</span></a>
       </nav>
     </div>
   </header>
@@ -26,13 +27,13 @@
         <p class="label"><span class="dot" aria-hidden="true"></span> Aspiring Business Analyst</p>
         <p class="label">Hanoi, Vietnam</p>
       </div>
-      <h1 id="name">Nguyen <br> Dinh Tu <!-- <span>.</span> --></h1>
+      <h1 id="name">Nguyễn Đình Tú</h1>
+      <div class="hero-actions">
+        <a class="button" href="assets/Nguyen-Dinh-Tu-CV.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
+      </div>
       <div class="profile">
         <h2 class="label">Profile</h2>
-        <div>
-          <p>I have academic training in software engineering and hands-on practice with SQL and relational data modeling. I’m eager to work with business and technical teams to clarify requirements, analyze data, and translate business needs into practical system designs.</p>
-          <a class="button" href="assets/Nguyen-Dinh-Tu-CV.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
-        </div>
+        <p>I have academic training in software engineering and hands-on practice with SQL and relational data modeling. I’m eager to work with business and technical teams to clarify requirements, analyze data, and translate business needs into practical system designs.</p>
       </div>
     </section>
 
@@ -76,7 +77,7 @@
     <div class="shell section">
       <h2>Let’s work together<span>.</span></h2>
       <address>
-        <a href="mailto:tusnguyenx14@gmail.com">tusnguyenx14@gmail.com</a>
+        <a class="email-link" href="mailto:tusnguyenx14@gmail.com">tusnguyenx14@gmail.com <span aria-hidden="true">↗</span></a>
         <a href="tel:+84843079320">+84 843 079 320</a>
         <span>Long Bien, Hanoi, Vietnam</span>
       </address>

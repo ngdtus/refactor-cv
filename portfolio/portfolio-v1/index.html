@@ -11,13 +11,14 @@
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="header-content shell">
+    <div class="header-content">
       <a class="monogram" href="#top" aria-label="Nguyễn Đình Tú, back to top">NĐT<span>.</span></a>
       <nav aria-label="Main navigation">
         <a href="#work"><span>Projects</span></a>
         <a href="#skills"><span>Skills</span></a>
         <a href="#contact"><span>Contact</span></a>
       </nav>
+      <a class="button" href="assets/Nguyen-Dinh-Tu-CV.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
     </div>
   </header>
 
@@ -28,35 +29,38 @@
         <p class="label">Hanoi, Vietnam</p>
       </div>
       <h1 id="name">Nguyễn Đình Tú</h1>
-      <div class="hero-actions">
-        <a class="button" href="assets/Nguyen-Dinh-Tu-CV.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
-      </div>
       <div class="profile">
         <h2 class="label">Profile</h2>
-        <p>I have academic training in software engineering and hands-on practice with SQL and relational data modeling. I’m eager to work with business and technical teams to clarify requirements, analyze data, and translate business needs into practical system designs.</p>
+        <p>I’m eager to work with business and technical teams to clarify requirements, analyze data, and translate business needs into practical system designs.</p>
       </div>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
       <div class="shell section">
-        <h2 id="work-title">Project spotlight</h2>
-        <article>
-          <a class="project-image" href="assets/projecthub.jpg" aria-label="View full-size IKIGAI Project Hub screenshot">
-            <img src="assets/projecthub.jpg" alt="Screenshot of the IKIGAI Project Hub interface">
-          </a>
-          <div class="project-details">
-            <div>
-              <p class="label"><time datetime="2026-11">November 2026</time></p>
+        <h2 id="work-title">selected work</h2>
+        <div class="project-grid">
+          <article class="project-card">
+            <a class="project-image" href="assets/projecthub.jpg" aria-label="View full-size IKIGAI Project Hub screenshot">
+              <img src="assets/projecthub.jpg" alt="Screenshot of the IKIGAI Project Hub interface">
+            </a>
+            <div class="project-details">
               <h3>IKIGAI Project Hub</h3>
+              <p class="label"><time datetime="2026-11">November 2026</time></p>
+              <p>I built a platform for project planning, task assignment, resource coordination, and real-time progress tracking. It brings project data into one place so team members can coordinate their work.</p>
             </div>
-            <p>I built a platform for project planning, task assignment, resource coordination, and real-time progress tracking. It brings project data into one place so team members can coordinate their work.</p>
-          </div>
-        </article>
+          </article>
+          <!-- Replace an empty slot with a project-card when adding a project. -->
+          <div class="project-slot" aria-hidden="true"></div>
+          <div class="project-slot" aria-hidden="true"></div>
+          <div class="project-slot" aria-hidden="true"></div>
+          <div class="project-slot" aria-hidden="true"></div>
+          <div class="project-slot" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
 
     <section class="shell section skills" id="skills" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
+      <h2 id="skills-title">skills</h2>
       <div class="skill-list">
         <details class="skill">
           <summary><span aria-hidden="true">1</span>Databases</summary>
@@ -86,15 +90,15 @@
         <h3 class="label">Education</h3>
         <div>
           <h4>Vietnam National University of Agriculture</h4>
-          <p>Information Technology, specialization in Software Engineering · 2021–2026</p>
+          <p>Information Technology, specialization in Software Engineering <span class="education-dates">· 2021–2026 ·</span></p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer id="contact">
-    <div class="shell section">
-      <h2>Let’s work together<span>.</span></h2>
+  <footer id="contact" aria-labelledby="contact-title">
+    <div class="shell section contact-panel">
+      <h2 id="contact-title">let's work together<span>.</span></h2>
       <address>
         <div class="contact-details">
           <a class="email-link" href="mailto:tusnguyenx14@gmail.com">tusnguyenx14@gmail.com <span aria-hidden="true">↗</span></a>
@@ -102,11 +106,19 @@
           <span>Long Bien, Hanoi, Vietnam</span>
         </div>
         <ul class="contact-links">
+          <li><a href="https://github.com/ngdtus">GitHub <span aria-hidden="true">↗</span></a></li>
           <li><a href="https://www.linkedin.com/in/nguy%E1%BB%85n-t%C3%BA-317858455/">LinkedIn <span aria-hidden="true">↗</span></a></li>
           <li><a href="https://wa.me/84843079320?s=p">WhatsApp <span aria-hidden="true">↗</span></a></li>
         </ul>
       </address>
-      <a class="back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      <div class="contact-footer">
+        <div>
+          <a class="back-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          <p>Hanoi <time id="hanoi-time"></time> <span>(UTC+7)</span></p>
+        </div>
+        <p>Aspiring Business Analyst</p>
+        <p>2026. Nguyen Dinh Tu</p>
+      </div>
     </div>
   </footer>
 </body>

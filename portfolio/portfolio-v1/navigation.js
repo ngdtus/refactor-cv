@@ -36,6 +36,23 @@ window.addEventListener("resize", scheduleUpdate);
 window.addEventListener("pageshow", scheduleUpdate);
 updateNavigation();
 
+const hanoiTime = document.getElementById("hanoi-time");
+const hanoiClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+function updateHanoiTime() {
+  const time = hanoiClock.format();
+  hanoiTime.dateTime = time + "+07:00";
+  hanoiTime.textContent = time;
+}
+
+updateHanoiTime();
+setInterval(updateHanoiTime, 1000);
+
 const textObserver = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;

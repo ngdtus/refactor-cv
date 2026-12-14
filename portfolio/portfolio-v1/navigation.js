@@ -36,6 +36,52 @@ window.addEventListener("resize", scheduleUpdate);
 window.addEventListener("pageshow", scheduleUpdate);
 updateNavigation();
 
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let scrollFrame;
+
+function cancelSectionScroll() {
+  cancelAnimationFrame(scrollFrame);
+}
+
+for (const event of ["wheel", "touchstart", "keydown", "popstate"]) {
+  window.addEventListener(event, cancelSectionScroll, { passive: true });
+}
+reducedMotion.addEventListener("change", cancelSectionScroll);
+
+for (const link of document.querySelectorAll('.site-header a[href^="#"], .back-top')) {
+  link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || reducedMotion.matches || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const target = document.getElementById(link.hash.slice(1));
+    const start = window.scrollY;
+    const maxScroll = document.scrollingElement.scrollHeight - document.documentElement.clientHeight;
+    const end = Math.min(maxScroll, Math.max(0,
+      start + target.getBoundingClientRect().top - header.offsetHeight
+    ));
+    const distance = end - start;
+    if (Math.abs(distance) < 1) return;
+
+    event.preventDefault();
+    cancelSectionScroll();
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+
+    const duration = Math.min(850, Math.max(450, Math.abs(distance) * 0.5));
+    const startedAt = performance.now();
+
+    function scrollStep(now) {
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
+      const eased = progress * progress * (3 - 2 * progress);
+      window.scrollTo({ top: start + distance * eased, behavior: "instant" });
+      if (progress < 1) scrollFrame = requestAnimationFrame(scrollStep);
+    }
+
+    scrollFrame = requestAnimationFrame(scrollStep);
+  });
+}
+
 const hanoiTime = document.getElementById("hanoi-time");
 const hanoiClock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Ho_Chi_Minh",

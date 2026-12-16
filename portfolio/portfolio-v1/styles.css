@@ -12,26 +12,28 @@
   --header-height: 3.25rem;
   --detail-columns: minmax(0, 1fr) minmax(0, 1.8fr);
   --column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  --motion-ease: cubic-bezier(.32, 0, .24, 1);
+  --interaction-duration: 260ms;
   font-family: Arial, Helvetica, sans-serif;
   line-height: 1.6;
   color: var(--ink);
   background: var(--paper);
 }
 
-html { scroll-padding-top: var(--header-height); }
+html { scroll-padding-top: var(--scroll-header-height, var(--header-height)); }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .monogram { transition: color 200ms ease; }
-  .site-header nav a { transition: background-color 180ms ease; }
-  .site-header nav a span { display: inline-block; transition: transform 200ms ease-out; }
+  .monogram { transition: color var(--interaction-duration) var(--motion-ease); }
+  .site-header nav a { transition: background-color var(--interaction-duration) var(--motion-ease); }
+  .site-header nav a span { display: inline-block; transition: transform var(--interaction-duration) var(--motion-ease); }
   .site-header nav a:focus-visible span { transform: scale(1.06); }
-  .project-image img { transition: transform 380ms ease-out; }
+  .project-image img { transition: transform 380ms var(--motion-ease); }
   .project-image:is(:hover, :focus-visible) img { transform: scale(1.018); }
-  .button { transition: background-color 200ms ease, color 200ms ease; }
+  .button { transition: background-color var(--interaction-duration) var(--motion-ease), color var(--interaction-duration) var(--motion-ease); }
   .button span, .back-top span, .email-link span, .contact-links a span {
     display: inline-block;
-    transition: transform 220ms ease-out;
+    transition: transform var(--interaction-duration) var(--motion-ease);
   }
   .button:is(:hover, :focus-visible) span { transform: translateY(.2rem); }
   .back-top:is(:hover, :focus-visible) span { transform: translateY(-.2rem); }
@@ -43,37 +45,31 @@ html { scroll-padding-top: var(--header-height); }
   main { overflow-x: clip; }
 
   .hero::before {
-    animation: unroll-hero-squares 600ms cubic-bezier(.35, 0, .3, 1) var(--hero-hold) backwards;
+    animation: unroll-hero-squares 600ms var(--motion-ease) var(--hero-hold) backwards;
   }
 
   .hero-meta .label, .hero h1, .hero .profile,
   .is-revealed:not(.project-card, :focus-within),
   .project-card.is-revealed:not(:focus-within) > :is(.project-image, .project-details) {
-    animation: var(--appear-name, appear) var(--appear-duration, 820ms)
-      var(--appear-easing, cubic-bezier(.22, 1, .36, 1)) backwards;
+    animation: var(--appear-name, appear) var(--appear-duration, 480ms)
+      var(--motion-ease) backwards;
     animation-delay: var(--appear-delay, 0ms);
   }
 
   .hero, .work {
-    --appear-duration: 1150ms;
-    --appear-easing: cubic-bezier(.4, 0, .22, 1);
     --appear-distance: 1rem;
   }
-  .work, .contact-panel { --section-hold: 250ms; }
-  .skills { --section-hold: 120ms; }
-  :is(.work, .skills, .contact-panel) .is-revealed {
-    --appear-delay: max(0ms, calc(var(--section-hold) + var(--reveal-offset, 0ms)
-      - var(--reveal-elapsed, 0ms)));
+  :is(#work, #skills, #contact) .is-revealed {
+    --appear-delay: clamp(0ms, calc(var(--reveal-offset, 0ms) - var(--reveal-elapsed, 0ms)), 180ms);
   }
-  .work .project-card { --reveal-offset: 120ms; }
+  .work .project-card { --reveal-offset: 80ms; }
   .hero {
-    --hero-hold: 600ms;
+    --hero-hold: 180ms;
     --hero-stage-duration: 800ms;
-    --hero-stage-interval: 600ms;
+    --hero-stage-interval: 340ms;
     --hero-name-start: calc(var(--hero-hold) + var(--hero-stage-interval));
     --hero-profile-start: calc(var(--hero-name-start) + var(--hero-stage-interval));
     --appear-duration: var(--hero-stage-duration);
-    --appear-easing: cubic-bezier(.35, 0, .25, 1);
     --appear-delay: var(--hero-hold);
   }
   .hero-meta .label { --appear-name: appear-from-side; --appear-x: -.75rem; }
@@ -86,47 +82,42 @@ html { scroll-padding-top: var(--header-height); }
   .hero .profile p {
     mask-image: linear-gradient(to bottom,
       #000 calc(var(--profile-reveal) - .65lh), transparent var(--profile-reveal));
-    animation: reveal-profile-lines 960ms cubic-bezier(.3, .15, .35, 1)
+    animation: reveal-profile-lines 960ms var(--motion-ease)
       calc(var(--appear-delay) + 80ms) backwards;
   }
   .project-image, .project-details {
     --appear-name: appear-from-side;
-    --appear-duration: 1230ms;
-    --project-offset: clamp(.5rem, 1.6vw, 1.25rem);
+    --appear-duration: 520ms;
+    --project-offset: clamp(.4rem, 1.2vw, .8rem);
   }
   .project-image { --appear-x: calc(-1 * var(--project-offset)); }
   .project-details { --appear-x: var(--project-offset); }
-  .skills :is(#skills-title, .skill, .education) {
-    --appear-easing: cubic-bezier(.32, 0, .2, 1);
-  }
   #skills-title {
     justify-self: start;
     --appear-name: reveal-skills-title;
-    --appear-duration: 1000ms;
+    --appear-duration: 480ms;
   }
   .skills .skill {
     --appear-name: appear-from-side;
-    --appear-x: clamp(.75rem, 16vw, 14rem);
-    --appear-duration: 400ms;
-    --reveal-offset: calc(320ms + var(--skill-stagger, 0ms));
+    --appear-x: clamp(.5rem, 2vw, 1.25rem);
+    --reveal-offset: calc(45ms + var(--skill-stagger, 0ms));
   }
-  .skills .skill:nth-child(2) { --skill-stagger: 100ms; }
-  .skills .skill:nth-child(3) { --skill-stagger: 200ms; }
-  .skills .skill:nth-child(4) { --skill-stagger: 300ms; }
+  .skills .skill:nth-child(2) { --skill-stagger: 30ms; }
+  .skills .skill:nth-child(3) { --skill-stagger: 60ms; }
+  .skills .skill:nth-child(4) { --skill-stagger: 90ms; }
   .skills .education {
-    --appear-distance: clamp(1.5rem, 4vw, 3rem);
-    --appear-duration: 1450ms;
-    --reveal-offset: 900ms;
+    --appear-distance: .8rem;
+    --reveal-offset: 150ms;
   }
+  .skills .skill-ticker { --reveal-offset: 180ms; --appear-distance: .6rem; }
   .contact-panel {
-    --appear-easing: cubic-bezier(.32, 0, .2, 1);
     --appear-distance: 1rem;
   }
-  .contact-details { --reveal-offset: 120ms; }
-  .contact-links li { --reveal-offset: 200ms; }
-  .contact-links li:nth-child(2) { --reveal-offset: 275ms; }
-  .contact-links li:nth-child(3) { --reveal-offset: 350ms; }
-  .contact-footer > * { --reveal-offset: 425ms; }
+  .contact-details { --reveal-offset: 45ms; }
+  .contact-links li { --reveal-offset: 75ms; }
+  .contact-links li:nth-child(2) { --reveal-offset: 105ms; }
+  .contact-links li:nth-child(3) { --reveal-offset: 135ms; }
+  .contact-footer > * { --reveal-offset: 165ms; }
   .is-awaiting-reveal:not(:focus-within) { opacity: 0; }
 }
 
@@ -181,8 +172,8 @@ html { scroll-padding-top: var(--header-height); }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  .skill { transition: background-color 340ms ease; }
-  .skill summary, .skill summary span { transition: color 340ms ease; }
+  .skill { transition: background-color 340ms var(--motion-ease); }
+  .skill summary, .skill summary span { transition: color 340ms var(--motion-ease); }
 
   @supports (interpolate-size: allow-keywords) and selector(::details-content) {
     .skill { interpolate-size: allow-keywords; }
@@ -191,9 +182,9 @@ html { scroll-padding-top: var(--header-height); }
       overflow: clip;
       opacity: 0;
       transition:
-        block-size 380ms cubic-bezier(.25, .1, .25, 1),
-        opacity 310ms ease,
-        content-visibility 380ms allow-discrete;
+        block-size 420ms var(--motion-ease),
+        opacity 340ms var(--motion-ease),
+        content-visibility 420ms allow-discrete;
     }
     .skill[open]::details-content { block-size: auto; opacity: 1; }
   }
@@ -397,6 +388,19 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
   gap: 1.5rem var(--column-gap);
   align-items: start;
 }
+@media screen {
+  .skills {
+    --skills-inset: clamp(.85rem, 1.6vw, 1.6rem);
+    width: 100%;
+    min-height: calc(100svh - var(--header-height));
+    padding-inline: var(--skills-inset);
+    grid-template-rows: auto auto 1fr;
+  }
+  .skills .skill-ticker { align-self: end; }
+}
+@media screen and (max-width: 42rem) {
+  .skills { grid-template-rows: auto auto auto 1fr; }
+}
 .skill {
   --skill-title-size: clamp(1.5rem, 3.5vw, 3.6rem);
   font-family: Helvetica, Arial, sans-serif;
@@ -435,6 +439,65 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
   font-size: .85em;
   font-style: italic;
   white-space: nowrap;
+}
+
+.skill-ticker {
+  grid-column: 1 / -1;
+  margin-top: clamp(1rem, 4vw, 3.5rem);
+}
+.skill-ticker-track { overflow: hidden; }
+.skill-ticker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin: 0;
+  padding: .25rem 0;
+  list-style: none;
+  font: .8rem/1.4 var(--mono);
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.skill-ticker-list li {
+  position: relative;
+  padding: .2rem .65rem;
+  border: 1px solid var(--muted);
+  border-radius: 2rem;
+}
+.skill-ticker-list li:not(:last-child) { margin-inline-end: .9rem; }
+.skill-ticker-list li::after {
+  content: "☆" / "";
+  position: absolute;
+  inset-inline-start: calc(100% + 1px);
+  top: 50%;
+  width: 1.25rem;
+  text-align: center;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+.skill-ticker-list li:last-child::after { content: none; }
+.skill-ticker-list li:first-child { background: var(--ink); color: var(--paper); }
+.skill-ticker-list[aria-hidden="true"] { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .skills .skill-ticker.is-running { margin-inline: calc(-1 * var(--skills-inset)); }
+  .skill-ticker.is-running .skill-ticker-track {
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .skill-ticker.is-running .skill-ticker-belt {
+    display: flex;
+    transform: translate3d(var(--ticker-offset, 0px), 0, 0);
+  }
+  .skill-ticker.is-running .skill-ticker-track:active { cursor: grabbing; }
+  .skill-ticker.is-running .skill-ticker-list {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    padding-inline-end: .35rem;
+    white-space: nowrap;
+  }
+  .skill-ticker.is-running .skill-ticker-list li:last-child { margin-inline-end: .9rem; }
+  .skill-ticker.is-running .skill-ticker-list li:last-child::after { content: "☆" / ""; }
 }
 
 footer { background: var(--section-tint); border-top: 1px solid var(--line); }

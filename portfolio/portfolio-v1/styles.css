@@ -26,7 +26,6 @@ html { scroll-padding-top: var(--header-height); }
   .site-header nav a { transition: background-color 180ms ease; }
   .site-header nav a span { display: inline-block; transition: transform 200ms ease-out; }
   .site-header nav a:focus-visible span { transform: scale(1.06); }
-  .text-reveal { animation: text-reveal 650ms cubic-bezier(.22, .61, .36, 1); }
   .project-image img { transition: transform 380ms ease-out; }
   .project-image:is(:hover, :focus-visible) img { transform: scale(1.018); }
   .button { transition: background-color 200ms ease, color 200ms ease; }
@@ -38,6 +37,147 @@ html { scroll-padding-top: var(--header-height); }
   .back-top:is(:hover, :focus-visible) span { transform: translateY(-.2rem); }
   .email-link:is(:hover, :focus-visible) span,
   .contact-links a:is(:hover, :focus-visible) span { transform: translate(.15rem, -.15rem); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  main { overflow-x: clip; }
+
+  .hero::before {
+    animation: unroll-hero-squares 600ms cubic-bezier(.35, 0, .3, 1) var(--hero-hold) backwards;
+  }
+
+  .hero-meta .label, .hero h1, .hero .profile,
+  .is-revealed:not(.project-card, :focus-within),
+  .project-card.is-revealed:not(:focus-within) > :is(.project-image, .project-details) {
+    animation: var(--appear-name, appear) var(--appear-duration, 820ms)
+      var(--appear-easing, cubic-bezier(.22, 1, .36, 1)) backwards;
+    animation-delay: var(--appear-delay, 0ms);
+  }
+
+  .hero, .work {
+    --appear-duration: 1150ms;
+    --appear-easing: cubic-bezier(.4, 0, .22, 1);
+    --appear-distance: 1rem;
+  }
+  .work, .contact-panel { --section-hold: 250ms; }
+  .skills { --section-hold: 120ms; }
+  :is(.work, .skills, .contact-panel) .is-revealed {
+    --appear-delay: max(0ms, calc(var(--section-hold) + var(--reveal-offset, 0ms)
+      - var(--reveal-elapsed, 0ms)));
+  }
+  .work .project-card { --reveal-offset: 120ms; }
+  .hero {
+    --hero-hold: 600ms;
+    --hero-stage-duration: 800ms;
+    --hero-stage-interval: 600ms;
+    --hero-name-start: calc(var(--hero-hold) + var(--hero-stage-interval));
+    --hero-profile-start: calc(var(--hero-name-start) + var(--hero-stage-interval));
+    --appear-duration: var(--hero-stage-duration);
+    --appear-easing: cubic-bezier(.35, 0, .25, 1);
+    --appear-delay: var(--hero-hold);
+  }
+  .hero-meta .label { --appear-name: appear-from-side; --appear-x: -.75rem; }
+  .hero-meta .label:last-child { --appear-x: .75rem; }
+  .hero h1 {
+    --appear-name: reveal-hero-name;
+    --appear-delay: var(--hero-name-start);
+  }
+  .hero .profile { --appear-delay: var(--hero-profile-start); }
+  .hero .profile p {
+    mask-image: linear-gradient(to bottom,
+      #000 calc(var(--profile-reveal) - .65lh), transparent var(--profile-reveal));
+    animation: reveal-profile-lines 960ms cubic-bezier(.3, .15, .35, 1)
+      calc(var(--appear-delay) + 80ms) backwards;
+  }
+  .project-image, .project-details {
+    --appear-name: appear-from-side;
+    --appear-duration: 1230ms;
+    --project-offset: clamp(.5rem, 1.6vw, 1.25rem);
+  }
+  .project-image { --appear-x: calc(-1 * var(--project-offset)); }
+  .project-details { --appear-x: var(--project-offset); }
+  .skills :is(#skills-title, .skill, .education) {
+    --appear-easing: cubic-bezier(.32, 0, .2, 1);
+  }
+  #skills-title {
+    justify-self: start;
+    --appear-name: reveal-skills-title;
+    --appear-duration: 1000ms;
+  }
+  .skills .skill {
+    --appear-name: appear-from-side;
+    --appear-x: clamp(.75rem, 16vw, 14rem);
+    --appear-duration: 400ms;
+    --reveal-offset: calc(320ms + var(--skill-stagger, 0ms));
+  }
+  .skills .skill:nth-child(2) { --skill-stagger: 100ms; }
+  .skills .skill:nth-child(3) { --skill-stagger: 200ms; }
+  .skills .skill:nth-child(4) { --skill-stagger: 300ms; }
+  .skills .education {
+    --appear-distance: clamp(1.5rem, 4vw, 3rem);
+    --appear-duration: 1450ms;
+    --reveal-offset: 900ms;
+  }
+  .contact-panel {
+    --appear-easing: cubic-bezier(.32, 0, .2, 1);
+    --appear-distance: 1rem;
+  }
+  .contact-details { --reveal-offset: 120ms; }
+  .contact-links li { --reveal-offset: 200ms; }
+  .contact-links li:nth-child(2) { --reveal-offset: 275ms; }
+  .contact-links li:nth-child(3) { --reveal-offset: 350ms; }
+  .contact-footer > * { --reveal-offset: 425ms; }
+  .is-awaiting-reveal:not(:focus-within) { opacity: 0; }
+}
+
+@property --square-reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@keyframes unroll-hero-squares {
+  from { --square-reveal: 0%; }
+  to { --square-reveal: 100%; }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(var(--appear-distance, 1.5rem)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes appear-from-side {
+  from { opacity: 0; transform: translateX(var(--appear-x)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes reveal-skills-title {
+  from { opacity: 0; clip-path: inset(-.15em 100% -.15em -.15em); }
+  to { opacity: 1; clip-path: inset(-.15em); }
+}
+
+@keyframes reveal-hero-name {
+  from {
+    opacity: 0;
+    transform: translateY(.35em);
+    clip-path: inset(100% -.25em -.25em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(-.25em);
+  }
+}
+
+@keyframes reveal-profile-lines {
+  from { --profile-reveal: 0%; }
+  to { --profile-reveal: calc(100% + .65lh); }
+}
+
+@property --profile-reveal {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 200%;
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -138,16 +278,16 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(#d899b5, #d899b5) 26% 1rem / var(--square) var(--square),
-      linear-gradient(#eddb8e, #eddb8e) 61% .85rem / var(--square) var(--square),
-      linear-gradient(#a4c6d0, #a4c6d0) 96% 1.4rem / var(--square) var(--square),
-      linear-gradient(#719ac8, #719ac8) 4% 18% / var(--wide-square) var(--wide-square),
-      linear-gradient(#eddb8e, #eddb8e) 92% 39% / var(--wide-square) var(--wide-square),
-      linear-gradient(#ae9bcf, #ae9bcf) 22% 72% / var(--wide-square) var(--wide-square),
-      linear-gradient(#a4c6d0, #a4c6d0) 38% 84% / var(--wide-square) var(--wide-square),
-      linear-gradient(#d2945e, #d2945e) 12% calc(100% - 1.6rem) / var(--square) var(--square),
-      linear-gradient(#94ae72, #94ae72) 66% calc(100% - 1rem) / var(--square) var(--square),
-      linear-gradient(#d899b5, #d899b5) 89% calc(100% - 1.75rem) / var(--square) var(--square);
+      linear-gradient(90deg, #d899b5 var(--square-reveal), transparent 0) 26% 1rem / var(--square) var(--square),
+      linear-gradient(90deg, #eddb8e var(--square-reveal), transparent 0) 61% .85rem / var(--square) var(--square),
+      linear-gradient(90deg, #a4c6d0 var(--square-reveal), transparent 0) 96% 1.4rem / var(--square) var(--square),
+      linear-gradient(90deg, #719ac8 var(--square-reveal), transparent 0) 4% 18% / var(--wide-square) var(--wide-square),
+      linear-gradient(90deg, #eddb8e var(--square-reveal), transparent 0) 92% 39% / var(--wide-square) var(--wide-square),
+      linear-gradient(90deg, #ae9bcf var(--square-reveal), transparent 0) 22% 72% / var(--wide-square) var(--wide-square),
+      linear-gradient(90deg, #a4c6d0 var(--square-reveal), transparent 0) 38% 84% / var(--wide-square) var(--wide-square),
+      linear-gradient(90deg, #d2945e var(--square-reveal), transparent 0) 12% calc(100% - 1.6rem) / var(--square) var(--square),
+      linear-gradient(90deg, #94ae72 var(--square-reveal), transparent 0) 66% calc(100% - 1rem) / var(--square) var(--square),
+      linear-gradient(90deg, #d899b5 var(--square-reveal), transparent 0) 89% calc(100% - 1.75rem) / var(--square) var(--square);
     background-repeat: no-repeat;
   }
 }
@@ -290,7 +430,12 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 }
 .education { grid-column: 1 / -1; margin-top: .75rem; }
 .education h4 { font: 1.25rem/1.3 var(--serif); margin-bottom: .35rem; }
-.education-dates { white-space: nowrap; }
+.education-dates {
+  margin-inline-start: .6rem;
+  font-size: .85em;
+  font-style: italic;
+  white-space: nowrap;
+}
 
 footer { background: var(--section-tint); border-top: 1px solid var(--line); }
 footer h2 span { color: var(--green); }

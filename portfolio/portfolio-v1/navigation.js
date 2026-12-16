@@ -38,15 +38,69 @@ updateNavigation();
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let scrollFrame;
+let wheelFrame;
+let wheelPosition;
+let wheelSmoothedTarget;
+let wheelTarget;
+let wheelTime;
 
 function cancelSectionScroll() {
   cancelAnimationFrame(scrollFrame);
 }
 
-for (const event of ["wheel", "touchstart", "keydown", "popstate"]) {
-  window.addEventListener(event, cancelSectionScroll, { passive: true });
+function cancelSmoothScroll() {
+  cancelSectionScroll();
+  cancelAnimationFrame(wheelFrame);
+  wheelFrame = undefined;
 }
-reducedMotion.addEventListener("change", cancelSectionScroll);
+
+function animateWheel(now) {
+  const step = Math.max(0, now - wheelTime) / 150;
+  const decay = Math.exp(-step);
+  // Smooth the input and the scroll position so each wheel impulse ramps in and out.
+  wheelPosition = wheelTarget + decay *
+    (wheelPosition - wheelTarget + step * (wheelSmoothedTarget - wheelTarget));
+  wheelSmoothedTarget = wheelTarget + decay * (wheelSmoothedTarget - wheelTarget);
+  wheelTime = now;
+
+  const finished = Math.abs(wheelTarget - wheelPosition) < 0.25 &&
+    Math.abs(wheelTarget - wheelSmoothedTarget) < 0.25;
+  if (finished) wheelPosition = wheelTarget;
+  window.scrollTo({ top: wheelPosition, behavior: "instant" });
+  wheelFrame = finished ? undefined : requestAnimationFrame(animateWheel);
+}
+
+window.addEventListener("wheel", (event) => {
+  const deltaMode = event.deltaMode;
+  if (reducedMotion.matches || !event.cancelable || event.defaultPrevented ||
+      event.ctrlKey || event.metaKey || event.shiftKey ||
+      Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+    cancelSmoothScroll();
+    return;
+  }
+
+  const viewport = document.documentElement;
+  const maxScroll = document.scrollingElement.scrollHeight - viewport.clientHeight;
+  if (maxScroll <= 0) return;
+
+  event.preventDefault();
+  cancelSectionScroll();
+  if (wheelFrame === undefined) {
+    wheelPosition = wheelSmoothedTarget = wheelTarget = window.scrollY;
+    wheelTime = performance.now();
+    wheelFrame = requestAnimationFrame(animateWheel);
+  }
+
+  const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ?
+    parseFloat(getComputedStyle(viewport).lineHeight) :
+    deltaMode === WheelEvent.DOM_DELTA_PAGE ? viewport.clientHeight : 1;
+  wheelTarget = Math.min(maxScroll, Math.max(0, wheelTarget + event.deltaY * unit));
+}, { passive: false });
+
+for (const event of ["pointerdown", "touchstart", "keydown", "popstate"]) {
+  window.addEventListener(event, cancelSmoothScroll, { passive: true });
+}
+reducedMotion.addEventListener("change", cancelSmoothScroll);
 
 for (const link of document.querySelectorAll('.site-header a[href^="#"], .back-top')) {
   link.addEventListener("click", (event) => {
@@ -63,17 +117,18 @@ for (const link of document.querySelectorAll('.site-header a[href^="#"], .back-t
     if (Math.abs(distance) < 1) return;
 
     event.preventDefault();
-    cancelSectionScroll();
+    cancelSmoothScroll();
     if (location.hash !== link.hash) history.pushState(null, "", link.hash);
     if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
     target.focus({ preventScroll: true });
 
-    const duration = Math.min(850, Math.max(450, Math.abs(distance) * 0.5));
-    const startedAt = performance.now();
+    const duration = Math.min(750, Math.max(350, Math.abs(distance) * 0.48));
+    let startedAt;
 
     function scrollStep(now) {
-      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
-      const eased = progress * progress * (3 - 2 * progress);
+      startedAt ??= now;
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = progress ** 3 * (10 - 15 * progress + 6 * progress ** 2);
       window.scrollTo({ top: start + distance * eased, behavior: "instant" });
       if (progress < 1) scrollFrame = requestAnimationFrame(scrollStep);
     }
@@ -99,19 +154,48 @@ function updateHanoiTime() {
 updateHanoiTime();
 setInterval(updateHanoiTime, 1000);
 
-const textObserver = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    entry.target.classList.add("text-reveal");
-    textObserver.unobserve(entry.target);
-  }
-}, { rootMargin: "0px 0px -24px 0px" });
+if (!reducedMotion.matches && "IntersectionObserver" in window) {
+  const revealStarts = new WeakMap();
+  const revealObserver = new IntersectionObserver((entries) => {
+    const now = performance.now();
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      if (!target.classList.contains("is-awaiting-reveal")) continue;
+      const section = target.closest(".work, .skills, .contact-panel");
+      if (section) {
+        const startedAt = revealStarts.get(section) ?? now;
+        revealStarts.set(section, startedAt);
+        target.style.setProperty("--reveal-elapsed", `${now - startedAt}ms`);
+      }
+      target.classList.replace("is-awaiting-reveal", "is-revealed");
+      revealObserver.unobserve(target);
+    }
+  });
 
-const textBlocks = document.querySelectorAll(
-  ".profile p, .section h2, .project-details h3, .project-details p:not(.label), " +
-  ".skill-list, .education, address"
-);
-textBlocks.forEach((block) => textObserver.observe(block));
+  const revealBlocks = document.querySelectorAll(
+    ".section h2, .project-card, .skill, .education, " +
+    ".contact-details, .contact-links li, .contact-footer > *"
+  );
+  for (const block of revealBlocks) {
+    block.classList.add("is-awaiting-reveal");
+    revealObserver.observe(block);
+  }
+
+  document.addEventListener("focusin", (event) => {
+    const block = event.target.closest(".is-awaiting-reveal, .is-revealed");
+    if (!block) return;
+    block.classList.remove("is-awaiting-reveal", "is-revealed");
+    revealObserver.unobserve(block);
+  });
+
+  reducedMotion.addEventListener("change", () => {
+    if (!reducedMotion.matches) return;
+    revealObserver.disconnect();
+    for (const block of revealBlocks) {
+      block.classList.remove("is-awaiting-reveal", "is-revealed");
+    }
+  });
+}
 
 for (const skill of document.querySelectorAll(".skill")) {
   let previewing = false;

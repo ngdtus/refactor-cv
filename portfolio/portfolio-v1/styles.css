@@ -59,7 +59,7 @@ html { scroll-padding-top: var(--scroll-header-height, var(--header-height)); }
   .hero, .work {
     --appear-distance: 1rem;
   }
-  :is(#work, #skills, #contact) .is-revealed {
+  :is(#work, #skills, #approach, #contact) .is-revealed {
     --appear-delay: clamp(0ms, calc(var(--reveal-offset, 0ms) - var(--reveal-elapsed, 0ms)), 180ms);
   }
   .work .project-card { --reveal-offset: 80ms; }
@@ -110,6 +110,9 @@ html { scroll-padding-top: var(--scroll-header-height, var(--header-height)); }
     --reveal-offset: 150ms;
   }
   .skills .skill-ticker { --reveal-offset: 180ms; --appear-distance: .6rem; }
+  .approach-card { --appear-distance: 1rem; --reveal-offset: 60ms; }
+  .approach-card:nth-child(2) { --reveal-offset: 120ms; }
+  .approach-card:nth-child(3) { --reveal-offset: 180ms; }
   .contact-panel {
     --appear-distance: 1rem;
   }
@@ -500,6 +503,38 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
   .skill-ticker.is-running .skill-ticker-list li:last-child::after { content: "☆" / ""; }
 }
 
+.approach { background: #b6c8d0; }
+.approach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.approach-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: .35rem;
+}
+.approach-card h3 {
+  font: 500 clamp(1.75rem, 3.3vw, 3.5rem)/1.1 Arial, Helvetica, sans-serif;
+  letter-spacing: -.045em;
+}
+.approach-card h3 em { font-family: var(--serif); font-weight: 400; }
+.approach-card p:not(.label) { color: var(--muted); }
+.approach-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 7 / 5;
+  object-fit: contain;
+  margin-top: auto;
+  background: var(--section-tint);
+  border-radius: .2rem;
+}
+
 footer { background: var(--section-tint); border-top: 1px solid var(--line); }
 footer h2 span { color: var(--green); }
 .contact-panel {
@@ -566,6 +601,7 @@ address a { overflow-wrap: anywhere; }
   :root { --detail-columns: minmax(0, 1fr); }
   .hero::before { --wide-square: 0px; }
   .project-grid { grid-template-columns: minmax(0, 1fr); }
+  .approach-grid { grid-template-columns: minmax(0, 1fr); }
   address { grid-template-columns: minmax(0, 1fr); margin-bottom: 2rem; }
   .contact-details { flex-direction: column; align-items: flex-start; }
   .contact-footer { grid-template-columns: minmax(0, 1fr); }
@@ -585,7 +621,7 @@ address a { overflow-wrap: anywhere; }
 }
 
 @media print {
-  :root, .work, footer { background: white; color: black; }
+  :root, .work, .approach, footer { background: white; color: black; }
   .project-grid { grid-template-columns: minmax(0, 1fr); }
   .project-slot { display: none; }
   .skill::details-content { content-visibility: visible; }

@@ -242,7 +242,7 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
       if (!target.classList.contains("is-awaiting-reveal")) continue;
-      const section = target.closest("#work, #skills, #contact");
+      const section = target.closest("#work, #skills, #approach, #contact");
       if (section) {
         const startedAt = revealStarts.get(section) ?? now;
         revealStarts.set(section, startedAt);
@@ -254,7 +254,7 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
   }, { rootMargin: "0px 0px 8% 0px" });
 
   const revealBlocks = document.querySelectorAll(
-    "#work-title, #skills-title, #contact-title, .project-card, .skill, .education, .skill-ticker, " +
+    "#work-title, #skills-title, #approach-title, #contact-title, .project-card, .skill, .education, .skill-ticker, .approach-card, " +
     ".contact-details, .contact-links li, .contact-footer > *"
   );
   for (const block of revealBlocks) {
